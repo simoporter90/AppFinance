@@ -73,6 +73,15 @@ main{padding:12px 16px;max-width:640px;margin:0 auto}
 .r-amt{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 .r-amt.in{color:var(--in)}
 .more{display:block;margin:6px auto 0}
+.searchrow{display:flex;gap:8px;margin-bottom:12px}
+.searchrow input{flex:1;min-width:0}
+.fbtn{flex:none;padding:0 16px;border-radius:11px;border:1px solid var(--line)}
+.btn.fbtn.act{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.filpanel .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filpanel .mini{display:block;min-width:0}
+.filpanel .mini small{display:block;font-size:12px;color:var(--muted);margin:0 2px 4px}
+.fsum{margin:0 4px 12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.5}
+.fsum b{color:var(--text)}
 
 .btn{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:600}
 .btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
@@ -200,7 +209,7 @@ details.conto>.btn{margin-bottom:14px}
 'use strict';
 
 /* ====================== CONFIGURAZIONE ====================== */
-const APP_VERSION = '0.1.0-beta';
+const APP_VERSION = '0.2.0-beta';
 const KEY = 'spese-adv-v1';
 
 // Piano dei conti iniziale, copiato dal foglio PdC di ADV Finance (30/11/2026)
@@ -368,13 +377,58 @@ function renderMov() {
   h += `<div class="card summary"><div><div class="big">${p.length}</div><div class="muted small">da esportare</div></div>
         <div class="sum-r"><div>Uscite <b>${fmt(sum(p, 'U'))}</b></div><div>Entrate <b>${fmt(sum(p, 'E'))}</b></div></div></div>`;
   h += `<div class="seg">${[['tutti', 'Tutti'], ['da', 'Da esportare'], ['esp', 'Esportati']].map(([k, l]) => `<button data-f="${k}" class="${filtro === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  const fc = filtCount();
+  h += `<div class="searchrow"><input id="q" type="search" placeholder="Cerca nelle note" value="${esc(FIL.q)}" autocomplete="off" enterkeyhint="search">
+        <button class="btn sec fbtn ${fc ? 'act' : ''}" data-fil="toggle" aria-expanded="${showFil}">Filtri<span id="fcount">${fc ? ` (${fc})` : ''}</span></button></div>`;
+  h += `<div id="filpanel" class="card filpanel" ${showFil ? '' : 'hidden'}>${filPanelHtml()}</div>`;
+  h += `<div id="mov-list"></div>`;
+  $('#v-mov').innerHTML = h;
+  renderMovList();
+}
 
+/* ---------- filtri e ricerca ---------- */
+const FIL = { q: '', conto: '', conto2: '', da: '', a: '', min: '', max: '' };
+let showFil = false;
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function filtCount() {
+  let n = 0;
+  if (FIL.conto) n++; if (FIL.conto2) n++;
+  if (FIL.da || FIL.a) n++; if (FIL.min.trim() || FIL.max.trim()) n++;
+  return n;
+}
+function applyFilters(list) {
+  const q = norm(FIL.q.trim()), mn = parseAmount(FIL.min), mx = parseAmount(FIL.max);
+  return list.filter((m) => (!q || norm(m.note).includes(q))
+    && (!FIL.conto || m.conto === FIL.conto) && (!FIL.conto2 || m.conto2 === FIL.conto2)
+    && (!FIL.da || m.data >= FIL.da) && (!FIL.a || m.data <= FIL.a)
+    && (isNaN(mn) || m.importo >= mn) && (isNaN(mx) || m.importo <= mx));
+}
+function filPanelHtml() {
+  const conti = [...new Set([...S.settings.conti.map((c) => c.nome), ...S.movimenti.map((m) => m.conto)])];
+  let sotto = [];
+  if (FIL.conto) {
+    const co = contoObj(FIL.conto);
+    sotto = [...new Set([...(co ? co.sotto : []), ...S.movimenti.filter((m) => m.conto === FIL.conto && m.conto2).map((m) => m.conto2)])];
+  }
+  return `<label class="fld"><span>Conto</span><select id="fl-conto"><option value="">Tutti</option>${conti.map((c) => `<option value="${esc(c)}" ${FIL.conto === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label class="fld"><span>Conto 2</span><select id="fl-conto2" ${FIL.conto && sotto.length ? '' : 'disabled'}><option value="">${FIL.conto ? (sotto.length ? 'Tutti' : 'Nessun sottoconto') : 'Scegli prima il conto'}</option>${sotto.map((s) => `<option value="${esc(s)}" ${FIL.conto2 === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+    <div class="fld"><span>Data</span><div class="two"><label class="mini"><small>dal</small><input id="fl-da" type="date" value="${esc(FIL.da)}"></label><label class="mini"><small>al</small><input id="fl-a" type="date" value="${esc(FIL.a)}"></label></div></div>
+    <div class="fld"><span>Importo (€)</span><div class="two"><label class="mini"><small>da</small><input id="fl-min" inputmode="decimal" placeholder="0,00" value="${esc(FIL.min)}" autocomplete="off"></label><label class="mini"><small>a</small><input id="fl-max" inputmode="decimal" placeholder="0,00" value="${esc(FIL.max)}" autocomplete="off"></label></div></div>
+    <button class="btn sec small" data-fil="reset">Azzera filtri e ricerca</button>`;
+}
+function renderMovList() {
   let list = S.movimenti.slice();
   if (filtro === 'da') list = list.filter((m) => !m.exportId);
   if (filtro === 'esp') list = list.filter((m) => m.exportId);
+  list = applyFilters(list);
   list.sort((a, b) => b.data.localeCompare(a.data) || b.creato - a.creato);
+  const fc = filtCount(), active = fc || FIL.q.trim();
+  let h = '';
+  if (active) {
+    h += `<div class="fsum small"><b>${list.length}</b> moviment${list.length === 1 ? 'o' : 'i'} trovat${list.length === 1 ? 'o' : 'i'} · Uscite <b>${fmt(sum(list, 'U'))}</b> · Entrate <b>${fmt(sum(list, 'E'))}</b></div>`;
+  }
   if (!list.length) {
-    h += `<div class="empty">${S.movimenti.length ? 'Nessun movimento in questo filtro.' : 'Nessun movimento.<br>Tocca <b>+</b> per inserire la prima spesa.'}</div>`;
+    h += `<div class="empty">${S.movimenti.length ? 'Nessun movimento corrisponde ai filtri.' : 'Nessun movimento.<br>Tocca <b>+</b> per inserire la prima spesa.'}</div>`;
   }
   const shown = list.slice(0, limit);
   let cur = null;
@@ -384,7 +438,9 @@ function renderMov() {
   }
   if (cur !== null) h += '</div>';
   if (list.length > limit) h += `<button class="btn sec small more" data-more="1">Mostra altri (${list.length - limit})</button>`;
-  $('#v-mov').innerHTML = h;
+  $('#mov-list').innerHTML = h;
+  const fcEl = $('#fcount'); if (fcEl) fcEl.textContent = fc ? ` (${fc})` : '';
+  const fb = document.querySelector('[data-fil="toggle"]'); if (fb) fb.classList.toggle('act', !!fc);
 }
 
 /* ====================== MODULO MOVIMENTO ====================== */
@@ -730,7 +786,14 @@ $('main').addEventListener('click', async (e) => {
   if (b.type === 'submit' && b.closest('form')) return;
   if (d.id) return openForm(d.id);
   if (d.f) { filtro = d.f; limit = LIST_STEP; return renderMov(); }
-  if (d.more) { limit += LIST_STEP; return renderMov(); }
+  if (d.more) { limit += LIST_STEP; return renderMovList(); }
+  if (d.fil === 'toggle') {
+    showFil = !showFil; $('#filpanel').hidden = !showFil; b.setAttribute('aria-expanded', showFil); return;
+  }
+  if (d.fil === 'reset') {
+    Object.assign(FIL, { q: '', conto: '', conto2: '', da: '', a: '', min: '', max: '' }); limit = LIST_STEP;
+    return renderMov();
+  }
   if (d.go) return go(d.go);
   if (d.redl) return redownload(d.redl);
   if (d.undo) return undoExport(d.undo);
@@ -777,7 +840,24 @@ $('main').addEventListener('submit', (e) => {
     S.settings.conti.push({ nome: v, sotto: [] }); openConti.add(v); save(); renderSet(); toast('Conto aggiunto');
   }
 });
+$('main').addEventListener('input', (e) => {
+  const id = e.target.id;
+  if (id === 'q') FIL.q = e.target.value;
+  else if (id === 'fl-min') FIL.min = e.target.value;
+  else if (id === 'fl-max') FIL.max = e.target.value;
+  else return;
+  limit = LIST_STEP; renderMovList();
+});
 $('main').addEventListener('change', (e) => {
+  const id = e.target.id;
+  if (id === 'fl-conto') {
+    FIL.conto = e.target.value; FIL.conto2 = '';
+    $('#filpanel').innerHTML = filPanelHtml(); limit = LIST_STEP; return renderMovList();
+  }
+  if (id === 'fl-conto2' || id === 'fl-da' || id === 'fl-a') {
+    FIL[{ 'fl-conto2': 'conto2', 'fl-da': 'da', 'fl-a': 'a' }[id]] = e.target.value;
+    limit = LIST_STEP; return renderMovList();
+  }
   if (e.target.id === 's-pref') { S.settings.prefisso = e.target.value.trim() || 'Spese_Alessia'; save(); renderSet(); }
   if (e.target.id === 's-giorni') { const n = Math.min(90, Math.max(1, parseInt(e.target.value, 10) || 7)); S.settings.giorniPromemoria = n; save(); renderSet(); }
 });
