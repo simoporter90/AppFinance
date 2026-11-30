@@ -17,14 +17,14 @@
 :root{
   --bg:#f4f1ec; --surface:#ffffff; --surface2:#ece7df; --text:#1f1c18; --muted:#776f65; --line:#e2dcd2;
   --accent:#1f6f5c; --accent-ink:#ffffff; --accent-soft:#dcece6;
-  --danger:#b3412e; --in:#2c7a4b; --warn-bg:#f8ecd2; --warn:#7d5300;
+  --danger:#c2412d; --ok:#2e8b57; --in:#2c7a4b; --warn-bg:#f8ecd2; --warn:#7d5300;
   --shadow:0 1px 2px rgba(40,30,20,.06),0 4px 16px rgba(40,30,20,.06); --seg-on:#ffffff;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#141311; --surface:#1e1c1a; --surface2:#2a2724; --text:#f1ece4; --muted:#a39a8e; --line:#34302b;
     --accent:#5fbfa3; --accent-ink:#0c1f19; --accent-soft:#1d3a32;
-    --danger:#e47d67; --in:#7cc896; --warn-bg:#3a2e14; --warn:#eec46c; --shadow:none; --seg-on:#45403a;
+    --danger:#ef7a64; --ok:#6fcf97; --in:#7cc896; --warn-bg:#3a2e14; --warn:#eec46c; --shadow:none; --seg-on:#45403a;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -62,14 +62,17 @@ main{padding:12px 16px;max-width:640px;margin:0 auto}
 .day{margin-bottom:14px}
 .dayh{font-size:13px;font-weight:600;color:var(--muted);text-transform:capitalize;margin:0 4px 6px}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:6px}
-.row .mark{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.row.done .mark{background:transparent;border:1.5px solid var(--line)}
+.row .mark{flex:none;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+.row.done .mark{background:var(--ok)}
+.legend{display:flex;align-items:center;gap:6px;margin:-4px 4px 12px}
+.legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend .dot.g{margin-left:10px;background:var(--ok)} .legend .dot.r{background:var(--danger)}
 .r-main{flex:1;min-width:0;display:block}
 .r-title{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-sub{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .tag{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--surface2);color:var(--muted)}
-.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .r-amt{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 .r-amt.in{color:var(--in)}
 .more{display:block;margin:6px auto 0}
@@ -99,16 +102,19 @@ main{padding:12px 16px;max-width:640px;margin:0 auto}
 .exp-item .fname{word-break:break-all;font-size:15px}
 
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;align-items:end;
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;
   background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);padding:4px 0;position:relative}
-.tab svg{width:24px;height:24px}
-.tab.active{color:var(--accent)}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);padding:2px 0;position:relative;min-width:0}
+.tab .lbl{white-space:nowrap}
+.tab .ico{display:grid;place-items:center;width:54px;height:30px;border-radius:15px;transition:background .15s}
+.tab svg{width:23px;height:23px}
+.tab.active{color:var(--accent);font-weight:700}
+.tab.active .ico{background:var(--accent-soft)}
 .tab.add{order:0}
 .tab.add .plus{width:50px;height:50px;border-radius:16px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin-top:-18px;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 40%,transparent)}
 .tab.add .plus svg{width:28px;height:28px}
-.badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--danger);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:grid;place-items:center}
+.badge{position:absolute;top:-3px;left:calc(50% + 8px);background:var(--danger);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:grid;place-items:center}
 
 /* sheet (modulo movimento) */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .22s ease}
@@ -157,6 +163,46 @@ details.conto>.btn{margin-bottom:14px}
 .addrow .btn{flex:none}
 .info-line{padding:4px 0}
 
+
+/* conto economico */
+.ce-year{font-weight:700;font-size:17px;margin:0 2px 10px}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.mchip{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 0;font-size:15px;font-weight:500}
+.mchip.nodata{color:var(--muted);opacity:.55}
+.mchip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);opacity:1}
+.ce-quick{margin-top:10px}
+.ce-kpi{text-align:center}
+.ce-kpi .big{margin-top:4px}
+.ce-kpi .big.neg{color:var(--danger)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.kpis span{display:block;font-size:12px;color:var(--muted)}
+.kpis b{font-size:15px;font-variant-numeric:tabular-nums}
+.ce-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+table.ce{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.ce th,.ce td{padding:8px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ce tr:last-child th,.ce tr:last-child td{border-bottom:0}
+.ce th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font-weight:500;min-width:118px;max-width:140px;white-space:normal;border-right:1px solid var(--line)}
+.ce thead th{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ce tr.sec th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);font-weight:700;padding-top:16px}
+.ce tr.grp th{font-weight:600;cursor:pointer}
+.ce tr.grp .car{display:inline-block;width:14px;color:var(--muted);transition:transform .15s}
+.ce tr.grp.open .car{transform:rotate(90deg)}
+.ce tr.sub th{padding-left:26px;font-weight:400;color:var(--muted);font-size:13px}
+.ce tr.sub td{color:var(--muted);font-size:13px}
+.ce tr.tot th,.ce tr.tot td{font-weight:700;background:var(--surface2)}
+.ce tr.mrg th,.ce tr.mrg td{font-weight:700;background:var(--accent-soft)}
+.ce tr.mrg.final th,.ce tr.mrg.final td{background:var(--accent);color:var(--accent-ink);font-size:15px}
+.ce td.neg{color:var(--danger)}
+.ce tr.final td.neg{color:var(--accent-ink)}
+.ce td.tt{font-weight:600}
+.ce td.pc{color:var(--muted);font-size:12px}
+.ce tr.final td.pc{color:var(--accent-ink)}
+.ce .z{color:var(--muted);opacity:.5}
+.ce-note{margin:0 4px 16px;line-height:1.5}
+.ce-hint{margin:0 4px 6px}
+.ce th.pch+th,.ce td.pc+td{border-left:1px solid var(--line)}
+.conto .fld{margin:0 14px 12px}
+
 /* dialog e toast */
 .dlg-wrap{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.38);display:grid;place-items:center;padding:24px}
 .dlg{background:var(--surface);border-radius:16px;padding:20px;max-width:400px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
@@ -172,31 +218,36 @@ details.conto>.btn{margin-bottom:14px}
 </head>
 <body>
 <header class="top">
-  <div class="brand">Spese <span class="pill">BETA</span></div>
+  <div class="brand"><span id="ptitle">Movimenti</span> <span class="pill">BETA</span></div>
   <div class="muted small" id="topinfo"></div>
 </header>
 <main>
   <section id="v-mov"></section>
+  <section id="v-ce" hidden></section>
   <section id="v-exp" hidden></section>
   <section id="v-set" hidden></section>
 </main>
 <nav class="tabbar" aria-label="Menu">
-  <button class="tab active" data-tab="mov">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
-    Movimenti
+  <button class="tab active" data-tab="mov" aria-current="page">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></span>
+    <span class="lbl">Movimenti</span>
+  </button>
+  <button class="tab" data-tab="ce">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg></span>
+    <span class="lbl">Conto ec.</span>
   </button>
   <button class="tab add" id="addBtn" aria-label="Nuovo movimento">
     <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-    Nuovo
+    <span class="lbl">Nuovo</span>
   </button>
   <button class="tab" data-tab="exp">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
-    Esporta
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span>
+    <span class="lbl">Esporta</span>
     <span class="badge" id="badge" hidden></span>
   </button>
   <button class="tab" data-tab="set">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-    Impostazioni
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
+    <span class="lbl">Impostazioni</span>
   </button>
 </nav>
 <div id="sheet" class="sheet" hidden></div>
@@ -209,7 +260,7 @@ details.conto>.btn{margin-bottom:14px}
 'use strict';
 
 /* ====================== CONFIGURAZIONE ====================== */
-const APP_VERSION = '0.2.0-beta';
+const APP_VERSION = '0.3.0-beta';
 const KEY = 'spese-adv-v1';
 
 // Piano dei conti iniziale, copiato dal foglio PdC di ADV Finance (30/11/2026)
@@ -245,6 +296,25 @@ const PAGAMENTI = ['ING','Paypal','Revolut','Ticket','Splitwise','Contanti'];
 const MAX_SOTTO = 12;          // colonne B-M del PdC
 const CONTO_AUTO = 'Auto';     // per questo conto compare il campo "Auto A/S" (colonna K)
 const LIST_STEP = 150;
+
+// Conto economico: sezione di ogni conto, come nel foglio ECO L.3 di ADV Finance (l'ordine è quello del foglio)
+const CE_DEFAULT = {
+  Retribuzioni: 'ricavi', Ricavi: 'ricavi', Proventi_Finanziari: 'ricavi',
+  Casa: 'primari', Auto: 'primari', 'Sanità': 'primari', Assicurazioni: 'primari', Finanziamenti: 'primari', Tasse: 'primari', Banca: 'primari',
+  FeB: 'secondari', Entertainment: 'secondari', Sport: 'secondari', Viaggi: 'secondari', Istruzione: 'secondari', Abbigliamento: 'secondari',
+  CuraPersonale: 'secondari', Trasporti: 'secondari', Tech: 'secondari', Telefonia: 'secondari', Regali: 'secondari', Varie: 'secondari',
+  Scommesse: 'secondari', Multe: 'secondari', Oneri_Finanziari: 'secondari',
+  Investimenti: 'investimenti',
+};
+const CE_ORDER = Object.keys(CE_DEFAULT);
+const SEZIONI = [
+  { k: 'ricavi', titolo: 'Ricavi', tot: 'Totale ricavi', tipo: 'rev' },
+  { k: 'primari', titolo: 'Costi primari', tot: 'Totale costi primari', tipo: 'cost' },
+  { k: 'secondari', titolo: 'Costi secondari e superflui', tot: 'Totale secondari e superflui', tipo: 'cost' },
+  { k: 'investimenti', titolo: 'Investimenti', tot: 'Totale investimenti', tipo: 'cost' },
+];
+const MESI = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+const MESI_L = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
 /* ====================== UTILITÀ ====================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -290,6 +360,7 @@ function defaults() {
       pagamenti: PAGAMENTI.slice(),
       conti: PDC.map(([nome, sotto]) => ({ nome, sotto: sotto.slice() })),
       ultimoPagamento: 'ING', prefisso: 'Spese_Alessia', giorniPromemoria: 7, ultimoBackup: null,
+      ceSez: Object.assign({}, CE_DEFAULT),
     },
   };
 }
@@ -319,17 +390,22 @@ const contoObj = (n) => S.settings.conti.find((c) => c.nome === n);
 let tab = 'mov', filtro = 'tutti', limit = LIST_STEP;
 const openConti = new Set();
 
+const TITOLI = { mov: 'Movimenti', ce: 'Conto economico', exp: 'Esporta', set: 'Impostazioni' };
 function go(t) {
   tab = t; limit = LIST_STEP;
-  for (const v of ['mov', 'exp', 'set']) $('#v-' + v).hidden = v !== t;
-  document.querySelectorAll('.tab[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  for (const v of ['mov', 'ce', 'exp', 'set']) $('#v-' + v).hidden = v !== t;
+  document.querySelectorAll('.tab[data-tab]').forEach((b) => {
+    const on = b.dataset.tab === t; b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   renderAll(); window.scrollTo(0, 0);
 }
 function renderAll() {
   const n = pending().length, b = $('#badge');
   b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
   $('#topinfo').textContent = 'v' + APP_VERSION;
-  if (tab === 'mov') renderMov(); else if (tab === 'exp') renderExp(); else renderSet();
+  $('#ptitle').textContent = TITOLI[tab];
+  if (tab === 'mov') renderMov(); else if (tab === 'ce') renderCE(); else if (tab === 'exp') renderExp(); else renderSet();
 }
 let toastT;
 function toast(t) {
@@ -377,6 +453,7 @@ function renderMov() {
   h += `<div class="card summary"><div><div class="big">${p.length}</div><div class="muted small">da esportare</div></div>
         <div class="sum-r"><div>Uscite <b>${fmt(sum(p, 'U'))}</b></div><div>Entrate <b>${fmt(sum(p, 'E'))}</b></div></div></div>`;
   h += `<div class="seg">${[['tutti', 'Tutti'], ['da', 'Da esportare'], ['esp', 'Esportati']].map(([k, l]) => `<button data-f="${k}" class="${filtro === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  h += `<div class="legend small muted"><span class="dot r"></span>da esportare<span class="dot g"></span>esportato</div>`;
   const fc = filtCount();
   h += `<div class="searchrow"><input id="q" type="search" placeholder="Cerca nelle note" value="${esc(FIL.q)}" autocomplete="off" enterkeyhint="search">
         <button class="btn sec fbtn ${fc ? 'act' : ''}" data-fil="toggle" aria-expanded="${showFil}">Filtri<span id="fcount">${fc ? ` (${fc})` : ''}</span></button></div>`;
@@ -665,6 +742,141 @@ async function shareOrDownload(blob, name, mime) {
   return 'downloaded';
 }
 
+/* ====================== CONTO ECONOMICO ====================== */
+let ceSel = null, ceYear = null;
+const ceOpen = new Set();
+const nf2 = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (v) => (Math.abs(v) < 0.005 ? '<span class="z">–</span>' : nf2.format(v).replace('-', '−'));
+const pctf = (v) => (isFinite(v) ? (v * 100).toLocaleString('it-IT', { maximumFractionDigits: 1, minimumFractionDigits: 1 }).replace('-', '−') + '%' : '');
+const ceLabel = (c) => c.replace(/_/g, ' ');
+const monthsWithData = () => [...new Set(S.movimenti.map((m) => m.data.slice(0, 7)))].sort();
+function ceInit() {
+  if (ceSel && ceSel.size) return;
+  const ms = monthsWithData(), cur = todayISO().slice(0, 7);
+  const pick = ms.includes(cur) ? cur : (ms[ms.length - 1] || cur);
+  ceSel = new Set([pick]); ceYear = +pick.slice(0, 4);
+}
+function periodLabel(sel) {
+  const ys = [...new Set(sel.map((k) => k.slice(0, 4)))];
+  if (sel.length === 1) return `${MESI_L[+sel[0].slice(5) - 1]} ${sel[0].slice(0, 4)}`;
+  if (ys.length === 1) return `${sel.map((k) => MESI[+k.slice(5) - 1]).join(', ')} ${ys[0]} · ${sel.length} mesi`;
+  const f = sel[0], l = sel[sel.length - 1];
+  return `${MESI[+f.slice(5) - 1]} ${f.slice(0, 4)} – ${MESI[+l.slice(5) - 1]} ${l.slice(0, 4)} · ${sel.length} mesi`;
+}
+function renderCE() {
+  ceInit();
+  const ms = monthsWithData();
+  const years = [...new Set([...ms.map((m) => +m.slice(0, 4)), ceYear])].sort();
+  const cols = [...ceSel].sort(), multi = cols.length > 1;
+  const multiYear = new Set(cols.map((c) => c.slice(0, 4))).size > 1;
+  let h = '';
+
+  // --- selezione mesi
+  h += `<div class="card ce-pick">`;
+  h += years.length > 1
+    ? `<div class="seg">${years.map((y) => `<button data-cey="${y}" class="${y === ceYear ? 'on' : ''}">${y}</button>`).join('')}</div>`
+    : `<div class="ce-year">${ceYear}</div>`;
+  h += `<div class="mgrid">${MESI.map((n, i) => { const k = `${ceYear}-${pad(i + 1)}`; return `<button class="mchip ${ceSel.has(k) ? 'on' : ''} ${ms.includes(k) ? '' : 'nodata'}" data-cem="${k}" aria-pressed="${ceSel.has(k)}">${n}</button>`; }).join('')}</div>`;
+  h += `<div class="btns ce-quick"><button class="btn sec small" data-ceq="last">Ultimo mese</button><button class="btn sec small" data-ceq="year">Tutto il ${ceYear}</button></div>
+        <div class="muted small" style="margin-top:8px">Tocca più mesi per sommarli. I mesi in grigio non hanno movimenti.</div></div>`;
+
+  // --- calcolo
+  const val = (m) => (m.tipo === 'E' ? m.importo : -m.importo);
+  const z = () => Object.fromEntries(cols.map((c) => [c, 0]));
+  const add = (a, b) => { const r = z(); for (const c of cols) r[c] = a[c] + b[c]; return r; };
+  const tot = (o) => cols.reduce((a, c) => a + o[c], 0);
+  const movs = S.movimenti.filter((m) => ceSel.has(m.data.slice(0, 7)));
+  const groups = {};
+  for (const m of movs) {
+    const mo = m.data.slice(0, 7);
+    const g = groups[m.conto] || (groups[m.conto] = { tot: z(), subs: {} });
+    const sk = m.conto2 || '(senza sottoconto)';
+    const s = g.subs[sk] || (g.subs[sk] = z());
+    g.tot[mo] += val(m); s[mo] += val(m);
+  }
+  const sez = S.settings.ceSez || {};
+  const secOf = (c) => sez[c] || 'nc';
+  const secTot = { ricavi: z(), primari: z(), secondari: z(), investimenti: z(), nc: z() };
+  for (const [c, g] of Object.entries(groups)) secTot[secOf(c)] = add(secTot[secOf(c)], g.tot);
+  const m1 = add(secTot.ricavi, secTot.primari);
+  const mpi = add(m1, secTot.secondari);
+  const ris = add(add(mpi, secTot.investimenti), secTot.nc);
+  const RIC = tot(secTot.ricavi), RIS = tot(ris), MPI = tot(mpi), PRIM = tot(secTot.primari);
+  const RET = groups.Retribuzioni ? tot(groups.Retribuzioni.tot) : 0;
+  const ncConti = Object.keys(groups).filter((c) => secOf(c) === 'nc');
+
+  // --- riepilogo
+  h += `<div class="card ce-kpi"><div class="muted small">${esc(periodLabel(cols))}</div>
+        <div class="big ${RIS < 0 ? 'neg' : ''}">${fmt(RIS)}</div><div class="muted small">Risultato finale</div>
+        <div class="kpis"><div><span>Ricavi</span><b>${fmt(RIC)}</b></div>
+        <div><span>Saving rate</span><b>${RIC ? pctf(MPI / RIC) : '–'}</b></div>
+        <div><span>Rigidità</span><b>${RET ? pctf(-PRIM / RET) : '–'}</b></div></div></div>`;
+  if (ncConti.length) {
+    h += `<div class="note warn small">Conti senza sezione: <b>${ncConti.map(esc).join(', ')}</b>. Sono in “Non classificati”; assegna la sezione in Impostazioni → Conti.</div>`;
+  }
+  if (!movs.length) {
+    h += `<div class="empty">Nessun movimento nel periodo selezionato.</div>`;
+    $('#v-ce').innerHTML = h; return;
+  }
+
+  // --- tabella
+  const ordIdx = (c) => { const i = CE_ORDER.indexOf(c); return i >= 0 ? i : 1000 + S.settings.conti.findIndex((x) => x.nome === c); };
+  const subIdx = (c, s) => { const co = contoObj(c); const i = co ? co.sotto.indexOf(s) : -1; return i >= 0 ? i : 99; };
+  const ncols = cols.length + (multi ? 1 : 0) + 1;
+  const cells = (o, kind) => {
+    const t = tot(o);
+    const p = !RIC || Math.abs(t) < 0.005 ? '' : pctf(kind === 'cost' ? -t / RIC : t / RIC);
+    const months = cols.map((c) => `<td class="${o[c] < -0.004 && kind === 'mrg' ? 'neg' : ''}">${num(o[c])}</td>`).join('');
+    return multi
+      ? `<td class="tt ${t < -0.004 && kind === 'mrg' ? 'neg' : ''}">${num(t)}</td><td class="pc">${p}</td>${months}`
+      : `${months}<td class="pc">${p}</td>`;
+  };
+  const secHead = (t) => `<tr class="sec"><th>${esc(t)}</th><td colspan="${ncols}"></td></tr>`;
+  const groupRows = (sk, kind) => Object.keys(groups).filter((c) => secOf(c) === sk).sort((a, b) => ordIdx(a) - ordIdx(b)).map((c) => {
+    const g = groups[c], open = ceOpen.has(c);
+    let r = `<tr class="grp ${open ? 'open' : ''}" data-ceg="${esc(c)}"><th><span class="car">›</span>${esc(ceLabel(c))}</th>${cells(g.tot, kind)}</tr>`;
+    if (open) {
+      r += Object.keys(g.subs).sort((a, b) => subIdx(c, a) - subIdx(c, b) || a.localeCompare(b))
+        .map((s) => `<tr class="sub"><th>${esc(s)}</th>${cells(g.subs[s], kind)}</tr>`).join('');
+    }
+    return r;
+  }).join('');
+  const line = (cls, t, o, kind) => `<tr class="${cls}"><th>${esc(t)}</th>${cells(o, kind)}</tr>`;
+
+  let rows = '';
+  for (const sd of SEZIONI) {
+    rows += secHead(sd.titolo) + groupRows(sd.k, sd.tipo) + line('tot', sd.tot, secTot[sd.k], sd.tipo);
+    if (sd.k === 'primari') rows += line('mrg', 'Margine 1', m1, 'mrg');
+    if (sd.k === 'secondari') rows += line('mrg', 'Margine pre-investimenti', mpi, 'mrg');
+  }
+  if (ncConti.length) rows += secHead('Non classificati') + groupRows('nc', 'cost') + line('tot', 'Totale non classificati', secTot.nc, 'cost');
+  rows += line('mrg final', 'Risultato finale', ris, 'mrg');
+
+  const mh = cols.map((c) => `<th class="mh">${MESI[+c.slice(5) - 1]}${multiYear ? ' ' + c.slice(2, 4) : ''}</th>`).join('');
+  const head = multi ? `<th>Totale</th><th class="pch">% ric.</th>${mh}` : `${mh}<th class="pch">% ric.</th>`;
+  if (multi) h += `<div class="muted small ce-hint">Totale e % in primo piano · scorri a destra per i singoli mesi →</div>`;
+  h += `<div class="ce-wrap"><table class="ce"><thead><tr><th>Voce</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  h += `<div class="muted small ce-note">Calcolato sui ${movs.length} movimenti dell'app nel periodo (entrate − uscite). Tocca una voce per vedere i sottoconti.<br>
+        Saving rate = Margine pre-investimenti / Ricavi · Rigidità = Costi primari / Retribuzioni (come in ECO L.3).</div>`;
+  $('#v-ce').innerHTML = h;
+}
+$('#v-ce').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-ceg]');
+  if (tr) { const c = tr.dataset.ceg; if (ceOpen.has(c)) ceOpen.delete(c); else ceOpen.add(c); return renderCE(); }
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.cey) { ceYear = +d.cey; return renderCE(); }
+  if (d.cem) {
+    if (ceSel.has(d.cem)) { if (ceSel.size > 1) ceSel.delete(d.cem); } else ceSel.add(d.cem);
+    return renderCE();
+  }
+  if (d.ceq === 'last') { ceSel = null; ceInit(); return renderCE(); }
+  if (d.ceq === 'year') {
+    const ms = monthsWithData().filter((k) => +k.slice(0, 4) === ceYear);
+    ceSel = new Set(ms.length ? ms : [`${ceYear}-${pad(new Date().getMonth() + 1)}`]); return renderCE();
+  }
+});
+
 /* ====================== ESPORTA ====================== */
 const prefix = () => (S.settings.prefisso || 'Spese').trim().replace(/[^\w\-]+/g, '_') || 'Spese';
 const sampleName = () => `${prefix()}_${stamp()}.xlsx`;
@@ -730,6 +942,7 @@ function renderSet() {
       <summary><b>${esc(c.nome)}</b><span class="muted small">${c.sotto.length} sottocont${c.sotto.length === 1 ? 'o' : 'i'}</span></summary>
       <div class="chips">${c.sotto.map((x, j) => `<span class="chip edit">${esc(x)}<button class="x" data-delsub="${i}:${j}" aria-label="Elimina ${esc(x)}">×</button></span>`).join('') || '<span class="muted small">Nessun sottoconto</span>'}</div>
       ${c.sotto.length < MAX_SOTTO ? `<form class="addrow" data-form="sub" data-i="${i}"><input name="v" placeholder="Nuovo sottoconto" maxlength="40" autocomplete="off"><button class="btn sec">Aggiungi</button></form>` : `<div class="muted small">Raggiunto il massimo di ${MAX_SOTTO} sottoconti (colonne B–M del PdC).</div>`}
+      <label class="fld"><span>Sezione nel conto economico</span><select data-cesez="${esc(c.nome)}">${[...SEZIONI.map((x) => [x.k, x.titolo]), ['nc', 'Non classificato']].map(([k, l]) => `<option value="${k}" ${((s.ceSez || {})[c.nome] || 'nc') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <button class="btn danger-o small" data-delconto="${i}" ${c.sotto.length ? 'disabled' : ''}>Elimina conto</button>
     </details>`).join('');
   h += `<form class="card addrow" data-form="conto" style="margin-top:0"><input name="v" placeholder="Nuovo conto (senza spazi)" maxlength="40" autocomplete="off" autocapitalize="words"><button class="btn sec">Aggiungi</button></form>`;
@@ -857,6 +1070,11 @@ $('main').addEventListener('change', (e) => {
   if (id === 'fl-conto2' || id === 'fl-da' || id === 'fl-a') {
     FIL[{ 'fl-conto2': 'conto2', 'fl-da': 'da', 'fl-a': 'a' }[id]] = e.target.value;
     limit = LIST_STEP; return renderMovList();
+  }
+  if (e.target.dataset && e.target.dataset.cesez) {
+    S.settings.ceSez = S.settings.ceSez || {};
+    if (e.target.value === 'nc') delete S.settings.ceSez[e.target.dataset.cesez]; else S.settings.ceSez[e.target.dataset.cesez] = e.target.value;
+    save(); toast('Sezione aggiornata'); return;
   }
   if (e.target.id === 's-pref') { S.settings.prefisso = e.target.value.trim() || 'Spese_Alessia'; save(); renderSet(); }
   if (e.target.id === 's-giorni') { const n = Math.min(90, Math.max(1, parseInt(e.target.value, 10) || 7)); S.settings.giorniPromemoria = n; save(); renderSet(); }
