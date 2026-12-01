@@ -218,7 +218,7 @@ table.ce{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;fon
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span id="ptitle">Movimenti</span> <span class="pill">BETA</span></div>
+  <div class="brand"><span id="ptitle">Movimenti</span></div>
   <div class="muted small" id="topinfo"></div>
 </header>
 <main>
@@ -260,7 +260,7 @@ table.ce{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;fon
 'use strict';
 
 /* ====================== CONFIGURAZIONE ====================== */
-const APP_VERSION = '0.3.0-beta';
+const APP_VERSION = '1.0.0';
 const KEY = 'spese-adv-v1';
 
 // Piano dei conti iniziale, copiato dal foglio PdC di ADV Finance (30/11/2026)
@@ -1092,7 +1092,6 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.__spese = { buildXlsx, get S() { return S; } }; // solo per test
 })();
 </script>
 </body>
